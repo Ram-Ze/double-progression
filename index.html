@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111713">
+  <meta name="description" content="A private, offline-first workout tracker with double progression.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Iron Track</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Iron Track home"><span class="brand-mark">I</span><span>IRON<span class="brand-light">TRACK</span></span></a>
+    <div class="top-actions">
+      <button class="icon-btn" id="backupBtn" aria-label="Backup data" title="Backup">⇧</button>
+      <button class="icon-btn" id="restoreBtn" aria-label="Restore data" title="Restore">⇩</button>
+      <input id="restoreInput" type="file" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <main>
+    <section id="todayView" class="view active">
+      <div class="eyebrow" id="todayDate"></div>
+      <div class="heading-row">
+        <div><h1>Today<span class="period">.</span></h1><p class="subheading" id="workoutSubtitle">Your next session</p></div>
+        <span class="status-pill" id="sessionStatus">UP NEXT</span>
+      </div>
+      <div class="session-card">
+        <div class="session-top"><div><div class="eyebrow">YOUR SESSION</div><h2 id="workoutName">Upper A</h2></div><div class="duration">◷ <span>~60 MIN</span></div></div>
+        <div class="session-meta" id="sessionMeta"></div>
+        <div class="progress-track"><div id="sessionProgress"></div></div>
+        <div class="progress-label"><span id="progressText">0 of 0 exercises complete</span><span id="progressPct">0%</span></div>
+      </div>
+      <div class="section-heading"><h3>Workout</h3><button class="text-btn" id="addExerciseBtn">＋ ADD</button></div>
+      <div id="exerciseList"></div>
+      <button class="finish-btn" id="finishBtn">FINISH WORKOUT <span>→</span></button>
+      <p class="fine-print">Your workout is saved on this device as you log each set.</p>
+    </section>
+
+    <section id="progressView" class="view">
+      <div class="eyebrow">YOUR TRAINING, OVER TIME</div>
+      <h1>Progress<span class="period">.</span></h1>
+      <p class="subheading">Strength, consistency and weekly volume.</p>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="panel">
+        <div class="panel-heading"><div><h3>Exercise history</h3><p>Top working weight over time</p></div></div>
+        <label class="field-label" for="progressExercise">EXERCISE</label>
+        <select id="progressExercise"></select>
+        <div id="progressChart" class="chart-wrap"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><div><h3>Personal records</h3><p>Heaviest logged working set</p></div></div>
+        <div id="recordsList"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><div><h3>Sets per muscle</h3><p>Completed working sets · this week</p></div></div>
+        <div id="muscleVolume"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><div><h3>Recent sessions</h3><p>Your last completed workouts</p></div></div>
+        <div id="recentSessions"></div>
+      </div>
+    </section>
+
+    <section id="settingsView" class="view">
+      <div class="eyebrow">YOUR TRAINING PREFERENCES</div><h1>Settings<span class="period">.</span></h1>
+      <div class="panel">
+        <h3>Progression rules</h3>
+        <div class="rule-row"><span>Hit the top of the rep range on every set</span><strong>+5 lb</strong></div>
+        <div class="rule-row"><span>Lower-body exercises when all sets hit the top</span><strong>+10 lb</strong></div>
+        <div class="rule-row"><span>Below previous week's reps for 2 consecutive exposures</span><strong>−10%</strong></div>
+        <p class="fine-print">Weight suggestions are rounded to the nearest 5 lb. For dumbbells, use the nearest available pair and adjust manually.</p>
+      </div>
+      <div class="panel">
+        <h3>Programme</h3>
+        <p class="subheading">Four sessions per rotation: Upper A, Lower A, Upper B and Lower B. Rest days are flexible.</p>
+        <button class="secondary-btn" id="resetCycleBtn">RESET WORKOUT ROTATION</button>
+      </div>
+      <div class="panel">
+        <h3>Data & privacy</h3>
+        <p class="subheading">Everything stays in this browser on this device. Export a backup before clearing browser data or changing devices.</p>
+        <button class="secondary-btn" id="backupBtn2">EXPORT BACKUP</button>
+        <button class="secondary-btn" id="restoreBtn2">RESTORE BACKUP</button>
+      </div>
+      <p class="fine-print">Iron Track · No account · No server · lbs only</p>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Main navigation">
+    <button class="tab active" data-view="todayView"><span>▣</span>TODAY</button>
+    <button class="tab" data-view="progressView"><span>⌁</span>PROGRESS</button>
+    <button class="tab" data-view="settingsView"><span>⚙</span>SETTINGS</button>
+  </nav>
+
+  <dialog id="swapDialog" class="modal">
+    <div class="modal-head"><div><div class="eyebrow">EXERCISE OPTIONS</div><h2>Swap exercise</h2></div><button class="close-btn" data-close="swapDialog">✕</button></div>
+    <p class="subheading">Choose an alternative or add your own movement.</p>
+    <div id="swapOptions" class="option-list"></div>
+    <div class="divider"></div>
+    <label class="field-label" for="customExerciseName">CUSTOM EXERCISE</label>
+    <input id="customExerciseName" class="text-input" placeholder="e.g. Chest-supported T-bar row">
+    <button class="primary-btn" id="addCustomExerciseBtn">USE CUSTOM EXERCISE</button>
+  </dialog>
+
+  <dialog id="addDialog" class="modal">
+    <div class="modal-head"><div><div class="eyebrow">BUILD YOUR SESSION</div><h2>Add exercise</h2></div><button class="close-btn" data-close="addDialog">✕</button></div>
+    <label class="field-label" for="addExerciseSelect">EXERCISE</label>
+    <select id="addExerciseSelect"></select>
+    <label class="field-label" for="addSets">NUMBER OF SETS</label><input id="addSets" class="text-input" type="number" min="1" max="8" value="3">
+    <label class="field-label" for="addRepMin">REP RANGE (MIN–MAX)</label>
+    <div class="two-inputs"><input id="addRepMin" class="text-input" type="number" min="1" max="30" value="8"><input id="addRepMax" class="text-input" type="number" min="1" max="30" value="12"></div>
+    <button class="primary-btn" id="confirmAddBtn">ADD TO WORKOUT</button>
+  </dialog>
+
+  <dialog id="finishDialog" class="modal">
+    <div class="modal-head"><div><div class="eyebrow">SESSION COMPLETE</div><h2>Nice work.</h2></div><button class="close-btn" data-close="finishDialog">✕</button></div>
+    <p id="finishSummary" class="subheading"></p>
+    <button class="primary-btn" id="confirmFinishBtn">SAVE & FINISH</button>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
